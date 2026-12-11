@@ -1,0 +1,411 @@
+/* Shared styles for TrainerPage and TraineePage components */
+
+/* Statistics Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  text-align: center;
+  padding: 15px;
+  border-radius: 6px;
+}
+
+.stat-card.total {
+  background-color: #f8f9fa;
+}
+
+.stat-card.waiting {
+  background-color: #fff3cd;
+}
+
+.stat-card.in-progress {
+  background-color: #cce5ff;
+}
+
+.stat-card.completed {
+  background-color: #d4edda;
+}
+
+.stat-card.dismissed {
+  background-color: #f1f3f4;
+}
+
+.stat-number {
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.stat-number.total {
+  color: #333;
+}
+
+.stat-number.waiting {
+  color: #856404;
+}
+
+.stat-number.in-progress {
+  color: #004085;
+}
+
+.stat-number.completed {
+  color: #155724;
+}
+
+.stat-number.dismissed {
+  color: #5f6368;
+}
+
+.stat-label {
+  color: #666;
+}
+
+.stat-label.waiting {
+  color: #856404;
+}
+
+.stat-label.in-progress {
+  color: #004085;
+}
+
+.stat-label.completed {
+  color: #155724;
+}
+
+.stat-label.dismissed {
+  color: #5f6368;
+}
+
+/* Photo Container */
+.photo-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 15px;
+}
+
+.photo-label {
+  font-size: 12px;
+  color: #666;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.photo-image {
+  max-width: 120px;
+  max-height: 120px;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  border: 2px solid #ddd;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.photo-initials {
+  display: none;
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ddd;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.photo-initials.trainer {
+  background-color: #28a745;
+}
+
+.photo-initials.trainee {
+  background-color: #007bff;
+}
+
+.photo-name {
+  font-size: 14px;
+  font-weight: bold;
+  text-align: center;
+  margin-top: 8px;
+  max-width: 120px;
+  word-wrap: break-word;
+}
+
+.photo-name.trainer {
+  color: #28a745;
+}
+
+.photo-name.trainee {
+  color: #007bff;
+}
+
+/* Small Action Buttons */
+.btn-small {
+  padding: 4px 8px;
+  font-size: 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  color: white;
+}
+
+.btn-small.primary {
+  background-color: #007bff;
+}
+
+.btn-small.success {
+  background-color: #28a745;
+}
+
+.btn-small.secondary {
+  background-color: #6c757d;
+}
+
+.btn-small.danger {
+  background-color: #dc3545;
+}
+
+/* Card with photo padding */
+.card-with-photo {
+  position: relative;
+  padding-right: 140px;
+}
+
+/* Responsive card layout */
+.card-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: flex-start;
+}
+
+.card-main-content {
+  flex: 1;
+  min-width: 300px;
+}
+
+/* On small screens, photo takes full width */
+@media (max-width: 768px) {
+  .card-content {
+    flex-direction: column;
+  }
+
+  .photo-container {
+    align-self: center;
+    margin-left: 0;
+    margin-top: 15px;
+  }
+
+  .card-main-content {
+    min-width: 100%;
+  }
+}
+
+/* Header with buttons */
+.card-header-with-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.title-with-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Responsive header elements */
+.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  flex-shrink: 0;
+}
+
+.card-status-and-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* On very small screens, stack elements vertically */
+@media (max-width: 480px) {
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .card-status-and-actions {
+    align-self: flex-start;
+  }
+}
+
+/* Filter Controls */
+.filter-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.filter-select {
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #ced4da;
+}
+
+/* Status badge styles */
+.status-badge {
+  margin-left: 10px;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.status-badge.waiting {
+  background: #ffc107;
+  color: #000;
+}
+
+.status-badge.in-progress {
+  background: #007bff;
+  color: white;
+}
+
+.status-badge.completed {
+  background: #28a745;
+  color: white;
+}
+
+.status-badge.dismissed {
+  background: #6c757d;
+  color: white;
+}
+
+/* Clickable filter styles */
+.clickable-heading {
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.clickable-heading:hover {
+  color: #007bff;
+}
+
+.clickable-status-box {
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.clickable-status-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Content text wrapping */
+.question-content {
+  word-wrap: break-word;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  max-width: 100%;
+  /* Force wrapping even for very long strings without spaces */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.question-text {
+  margin: 5px 0;
+  color: #555;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  max-width: 100%;
+  /* Force wrapping even for very long strings without spaces */
+  overflow-wrap: anywhere;
+}
+
+.content-text {
+  margin: 5px 0;
+  color: #666;
+  word-wrap: break-word;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  max-width: 100%;
+  /* Force wrapping even for very long strings without spaces */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Queue Controls Responsive Layout */
+.queue-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.queue-controls-title {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.queue-controls-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 15px;
+}
+
+/* On medium screens, allow wrapping but keep actions together */
+@media (max-width: 1024px) {
+  .queue-controls {
+    justify-content: flex-start;
+  }
+
+  .queue-controls-actions {
+    min-width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* On small screens, stack everything vertically */
+@media (max-width: 768px) {
+  .queue-controls {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .queue-controls-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
