@@ -1,0 +1,201 @@
+{
+    "folders": [
+        {
+            "name": "LabQ",
+            "path": "."
+        }
+    ],
+    "settings": {
+        "typescript.preferences.importModuleSpecifier": "relative",
+        "eslint.workingDirectories": [
+            "./ClientApp"
+        ],
+        "files.exclude": {
+            "**/node_modules": true,
+            "**/bin": true,
+            "**/obj": true,
+            "**/.git": true,
+            "**/dist": true,
+            "**/.nuget-packages": true
+        },
+        "search.exclude": {
+            "**/node_modules": true,
+            "**/bin": true,
+            "**/obj": true,
+            "**/dist": true,
+            "**/.nuget-packages": true
+        },
+        "omnisharp.enableEditorConfigSupport": true,
+        "dotnet.defaultSolution": "./LabQueue.sln",
+        "dotnet.completion.showCompletionItemsFromUnimportedNamespaces": true
+    },
+    "tasks": {
+        "version": "2.0.0",
+        "tasks": [
+            {
+                "label": "build",
+                "type": "shell",
+                "command": "dotnet",
+                "args": ["build", "LabQueue.sln"],
+                "group": { "kind": "build", "isDefault": true },
+                "problemMatcher": "$msCompile"
+            },
+            {
+                "label": "test",
+                "type": "shell",
+                "command": "dotnet",
+                "args": ["test", "LabQueue.sln"],
+                "group": "test",
+                "problemMatcher": "$msCompile"
+            },
+            {
+                "label": "run-api",
+                "type": "shell",
+                "command": "dotnet",
+                "args": ["run", "--launch-profile", "https"],
+                "options": { "cwd": "${workspaceFolder}" },
+                "group": "test",
+                "isBackground": true,
+                "problemMatcher": "$msCompile"
+            },
+            {
+                "label": "client-install",
+                "type": "shell",
+                "command": "npm",
+                "args": ["install"],
+                "options": { "cwd": "${workspaceFolder}/ClientApp" },
+                "group": "build",
+                "problemMatcher": []
+            },
+            {
+                "label": "client-dev",
+                "type": "shell",
+                "command": "npm",
+                "args": ["start"],
+                "options": { "cwd": "${workspaceFolder}/ClientApp" },
+                "group": "test",
+                "isBackground": true,
+                "problemMatcher": []
+            },
+            {
+                "label": "client-build",
+                "type": "shell",
+                "command": "npm",
+                "args": ["run", "build"],
+                "options": { "cwd": "${workspaceFolder}/ClientApp" },
+                "group": "build",
+                "problemMatcher": []
+            },
+            {
+                "label": "client-build-dev",
+                "type": "shell",
+                "command": "npx",
+                "args": ["webpack", "--mode", "development"],
+                "options": { "cwd": "${workspaceFolder}/ClientApp" },
+                "group": "build",
+                "problemMatcher": []
+            },
+            {
+                "label": "copy-client-to-wwwroot",
+                "type": "shell",
+                "command": "pwsh",
+                "args": [
+                    "-NoProfile",
+                    "-Command",
+                    "New-Item -ItemType Directory -Force wwwroot | Out-Null; Copy-Item ClientApp/dist/* -Destination wwwroot -Recurse -Force"
+                ],
+                "options": { "cwd": "${workspaceFolder}" },
+                "group": "build",
+                "problemMatcher": []
+            },
+            {
+                "label": "build-full-stack",
+                "dependsOrder": "sequence",
+                "dependsOn": ["client-build-dev", "copy-client-to-wwwroot", "build"],
+                "group": "build",
+                "problemMatcher": []
+            }
+        ]
+    },
+    "launch": {
+        "version": "0.2.0",
+        "configurations": [
+            {
+                "name": "Debug Full Stack (server + Chrome)",
+                "type": "coreclr",
+                "request": "launch",
+                "preLaunchTask": "build-full-stack",
+                "program": "${workspaceFolder}/bin/Debug/net10.0/LabQueue.dll",
+                "cwd": "${workspaceFolder}",
+                "launchSettingsProfile": "https-debug",
+                "console": "internalConsole",
+                "stopAtEntry": false,
+                "serverReadyAction": {
+                    "action": "startDebugging",
+                    "pattern": "\\bNow listening on:\\s+https://\\S+",
+                    "killOnServerStop": true,
+                    "config": {
+                        "name": "Chrome (full stack)",
+                        "type": "chrome",
+                        "request": "launch",
+                        "url": "https://localhost:7168",
+                        "webRoot": "${workspaceFolder}/ClientApp",
+                        "sourceMapPathOverrides": {
+                            "webpack:///./src/*": "${webRoot}/src/*",
+                            "webpack:///src/*": "${webRoot}/src/*",
+                            "webpack:///*": "${webRoot}/*"
+                        },
+                        "userDataDir": "${workspaceFolder}/.vscode/chrome-debug-profile",
+                        "runtimeArgs": [
+                            "--auth-server-whitelist=localhost",
+                            "--auth-negotiate-delegate-whitelist=localhost",
+                            "--enable-auth-negotiate-port"
+                        ]
+                    }
+                },
+                "env": { "ASPNETCORE_ENVIRONMENT": "Development" }
+            },
+            {
+                "name": "Debug Server (Swagger)",
+                "type": "coreclr",
+                "request": "launch",
+                "preLaunchTask": "build",
+                "program": "${workspaceFolder}/bin/Debug/net10.0/LabQueue.dll",
+                "cwd": "${workspaceFolder}",
+                "launchSettingsProfile": "https-debug",
+                "console": "internalConsole",
+                "stopAtEntry": false,
+                "serverReadyAction": {
+                    "action": "openExternally",
+                    "pattern": "\\bNow listening on:\\s+(https://\\S+)",
+                    "uriFormat": "%s/swagger"
+                },
+                "env": { "ASPNETCORE_ENVIRONMENT": "Development" }
+            },
+            {
+                "name": "Chrome Debugger",
+                "type": "chrome",
+                "request": "launch",
+                "url": "https://localhost:7168",
+                "webRoot": "${workspaceFolder}/ClientApp",
+                "sourceMapPathOverrides": {
+                    "webpack:///./src/*": "${webRoot}/src/*",
+                    "webpack:///src/*": "${webRoot}/src/*",
+                    "webpack:///*": "${webRoot}/*"
+                },
+                "userDataDir": "${workspaceFolder}/.vscode/chrome-debug-profile",
+                "runtimeArgs": [
+                    "--auth-server-whitelist=localhost",
+                    "--auth-negotiate-delegate-whitelist=localhost",
+                    "--enable-auth-negotiate-port"
+                ]
+            }
+        ]
+    },
+    "extensions": {
+        "recommendations": [
+            "ms-dotnettools.csharp",
+            "ms-dotnettools.csdevkit"
+        ]
+    }
+}

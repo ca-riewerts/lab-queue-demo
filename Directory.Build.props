@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Keep packages local so nothing comes from the shared cache -->
+    <RestorePackagesPath>$(MSBuildThisFileDirectory).nuget-packages</RestorePackagesPath>
+  </PropertyGroup>
+</Project>
