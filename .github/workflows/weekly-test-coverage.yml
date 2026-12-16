@@ -1,0 +1,47 @@
+name: Weekly test coverage review
+
+on:
+  schedule:
+    - cron: "0 14 * * 1" # Mondays 14:00 UTC
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  assign-coverage-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open coverage issue assigned to Copilot
+        env:
+          # Assigning Copilot requires a user token (PAT) with repo/issues write access;
+          # the default GITHUB_TOKEN cannot assign the Copilot coding agent.
+          GH_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          label="weekly-test-coverage"
+          gh label create "$label" --description "Automated weekly unit test coverage review" --color 0E8A16 2>/dev/null || true
+
+          open=$(gh issue list --label "$label" --state open --json number --jq 'length')
+          if [ "$open" -gt 0 ]; then
+            echo "A coverage review issue is already open; skipping."
+            exit 0
+          fi
+
+          cat > body.md <<'EOF'
+          Review this repository's test coverage and add unit tests for any uncovered workflows.
+
+          1. Read the source code (excluding vendored/generated code) and identify public behaviors and workflows: normal paths, edge cases, error handling and state transitions.
+          2. Read the existing unit tests (see `tests/`) and map which workflows each covers. Use existing test commands only (e.g. `dotnet test`); do not add new tooling or dependencies.
+          3. Determine which realistic workflows or branches have no unit test coverage, prioritized by risk. Ignore trivial accessors, constants and framework behavior.
+          4. If there are no meaningful gaps, comment "No gaps found" on this issue, close it, and do not open a PR.
+          5. Otherwise add a focused set of new tests (at most ~10 cases), following existing conventions and preferably in existing test files. Do not modify production code; if a test reveals a bug, describe it in the PR instead of fixing it.
+          6. Run the full test suite and make sure it passes.
+          7. Open a PR listing the uncovered workflows, the tests added, and gaps found but not addressed.
+          EOF
+
+          gh issue create \
+            --title "Weekly test coverage review ($(date -u +%F))" \
+            --label "$label" \
+            --body-file body.md \
+            --assignee "@copilot"
