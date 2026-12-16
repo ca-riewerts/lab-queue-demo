@@ -363,6 +363,122 @@ public sealed class QueueStoreTests : IDisposable
     }
 
     [Fact]
+    public void Dismiss_NullWhenQuestionMissing()
+    {
+        Assert.Null(database.Queue().DismissQuestion(9999, alice));
+    }
+
+    [Fact]
+    public void Dismiss_ByTrainerOfWaitingQuestionWithBlankReasonKeepsNoAnswer()
+    {
+        var asked = Ask(alice);
+
+        var dismissed = database.Queue().DismissQuestion(asked.QuestionId, trainer, "   ");
+
+        Assert.NotNull(dismissed);
+        Assert.Null(dismissed.Answer);
+        Assert.Equal(trainer, dismissed.Trainer);
+        Assert.Null(dismissed.PreviousTrainer);
+    }
+
+    [Fact]
+    public void Dismiss_BySameTrainerDoesNotSetPreviousTrainer()
+    {
+        var asked = Ask(alice);
+        database.Queue().TakeNextQuestion(trainer);
+
+        var dismissed = database.Queue().DismissQuestion(asked.QuestionId, trainer, "not today");
+
+        Assert.NotNull(dismissed);
+        Assert.Equal(trainer, dismissed.Trainer);
+        Assert.Null(dismissed.PreviousTrainer);
+    }
+
+    [Fact]
+    public void Answer_ByDifferentTrainerTakesOverAndRecordsPreviousTrainer()
+    {
+        var asked = Ask(alice);
+        database.Queue().TakeNextQuestion(trainer);
+
+        Assert.NotNull(database.Queue().AnswerQuestion(asked.QuestionId, otherTrainer, "covered it"));
+
+        var item = Load(asked.QuestionId);
+        Assert.Equal(otherTrainer, item.Trainer);
+        Assert.Equal(trainer, item.PreviousTrainer);
+        Assert.Equal(QuestionStatus.Completed, item.Status);
+    }
+
+    [Fact]
+    public void Answer_NullWhenQuestionMissing()
+    {
+        Assert.Null(database.Queue().AnswerQuestion(9999, trainer, "answer"));
+    }
+
+    [Fact]
+    public void StartAndDelay_RefusedOnceQuestionIsEnded()
+    {
+        var asked = Ask(alice);
+        database.Queue().TakeNextQuestion(trainer);
+        database.Queue().StartQuestion(asked.QuestionId);
+        database.Queue().AnswerQuestion(asked.QuestionId, trainer, "done");
+
+        Assert.Null(database.Queue().StartQuestion(asked.QuestionId));
+        Assert.False(database.Queue().DelayQuestion(asked.QuestionId));
+        Assert.NotNull(Load(asked.QuestionId).StartedAt);
+    }
+
+    [Fact]
+    public void TakeNext_SkipsDismissedAndAlreadyTakenQuestions()
+    {
+        var first = Ask(alice);
+        var second = Ask(bob);
+        var third = Ask(carol);
+        database.Queue().DismissQuestion(first.QuestionId, alice);
+        database.Queue().TakeSpecificQuestion(otherTrainer, second.QuestionId);
+
+        var taken = database.Queue().TakeNextQuestion(trainer);
+
+        Assert.Equal(third.QuestionId, taken!.Id);
+        Assert.Null(database.Queue().TakeNextQuestion(trainer));
+    }
+
+    [Fact]
+    public void TakeSpecific_NullWhenMissingOrDismissed()
+    {
+        var asked = Ask(alice);
+        database.Queue().DismissQuestion(asked.QuestionId, alice);
+
+        Assert.Null(database.Queue().TakeSpecificQuestion(trainer, asked.QuestionId));
+        Assert.Null(database.Queue().TakeSpecificQuestion(trainer, 9999));
+    }
+
+    [Fact]
+    public void AddToQueue_AllowedWhenOnlyActiveQuestionIsFromYesterday()
+    {
+        var yesterday = database.Clock.GetUtcNow().UtcDateTime.AddDays(-1);
+        database.AddRawQuestion(alice, yesterday);
+
+        var asked = Ask(alice);
+
+        Assert.Equal(1, asked.TotalUserQuestions);
+        Assert.Null(database.Queue().UpdateActiveQuestion("0", "s", "t", bob));
+    }
+
+    [Fact]
+    public void GetQuestion_ReportsCallersCooldown()
+    {
+        var asked = Ask(alice);
+        database.Queue().TakeNextQuestion(trainer);
+        var answeredAt = database.Queue().AnswerQuestion(asked.QuestionId, trainer, "answer")!.Value;
+
+        var forAlice = database.Queue().GetQuestion(asked.QuestionId, alice)!;
+        var forBob = database.Queue().GetQuestion(asked.QuestionId, bob)!;
+
+        Assert.Equal(answeredAt.AddMinutes(10), forAlice.CanAskNextQuestionAt);
+        Assert.Null(forBob.CanAskNextQuestionAt);
+    }
+
+    [Fact]
     public void GetQuestion_NullWhenMissing()
     {
         Assert.Null(database.Queue().GetQuestion(9999, alice));
